@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +19,25 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  String _queryInput = '';
   String _query = '';
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _queryInput = value;
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 220), () {
+      if (mounted) {
+        setState(() => _query = _queryInput);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +48,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final themes = ref.watch(themesProvider);
     final questions = ref.watch(quizQuestionsProvider);
     final userState = ref.watch(userStateProvider);
+    final completedCount = userState.completedLessonIds.length;
 
     final historyLessons = userState.historyLessonIds
         .map((id) => ref.read(lessonByIdProvider(id)))
@@ -53,13 +74,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               lessonCount: allLessons.length,
               questionCount: questions.length,
               themeCount: themes.length,
+              completedCount: completedCount,
             ),
           ),
           const SizedBox(height: 14),
           Reveal(
             delay: const Duration(milliseconds: 80),
             child: TextField(
-              onChanged: (value) => setState(() => _query = value),
+              onChanged: _onSearchChanged,
               decoration: const InputDecoration(
                 hintText: 'Rechercher une notion, un node, un theme...',
                 prefixIcon: Icon(Icons.search),
@@ -164,11 +186,13 @@ class _HeroBanner extends StatelessWidget {
     required this.lessonCount,
     required this.questionCount,
     required this.themeCount,
+    required this.completedCount,
   });
 
   final int lessonCount;
   final int questionCount;
   final int themeCount;
+  final int completedCount;
 
   @override
   Widget build(BuildContext context) {
@@ -212,6 +236,7 @@ class _HeroBanner extends StatelessWidget {
               _MetricPill(label: '$lessonCount fiches'),
               _MetricPill(label: '$questionCount questions'),
               _MetricPill(label: '$themeCount themes'),
+              _MetricPill(label: '$completedCount maitrisees'),
             ],
           ),
         ],

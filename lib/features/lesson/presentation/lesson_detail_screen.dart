@@ -9,14 +9,72 @@ import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/reveal.dart';
 
-class LessonDetailScreen extends ConsumerWidget {
+class LessonDetailScreen extends ConsumerStatefulWidget {
   const LessonDetailScreen({required this.lessonId, super.key});
 
   final String lessonId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final lesson = ref.watch(lessonByIdProvider(lessonId));
+  ConsumerState<LessonDetailScreen> createState() => _LessonDetailScreenState();
+}
+
+class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen> {
+  bool _historyLogged = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_historyLogged) {
+      return;
+    }
+    _historyLogged = true;
+    Future<void>.microtask(
+      () => ref.read(userStateProvider.notifier).addToHistory(widget.lessonId),
+    );
+  }
+
+  Future<void> _editNote(
+    BuildContext context,
+    String lessonId,
+    String initial,
+  ) async {
+    final controller = TextEditingController(text: initial);
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Note personnelle'),
+        content: TextField(
+          controller: controller,
+          minLines: 4,
+          maxLines: 8,
+          decoration: const InputDecoration(
+            hintText: 'Ecris ce que tu veux retenir sur cette notion...',
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Enregistrer'),
+          ),
+        ],
+      ),
+    );
+
+    if (saved == true) {
+      await ref
+          .read(userStateProvider.notifier)
+          .upsertNote(lessonId, controller.text);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lesson = ref.watch(lessonByIdProvider(widget.lessonId));
 
     if (lesson == null) {
       return const Scaffold(
@@ -28,10 +86,10 @@ class LessonDetailScreen extends ConsumerWidget {
       );
     }
 
-    ref.read(userStateProvider.notifier).addToHistory(lesson.id);
-
     final userState = ref.watch(userStateProvider);
     final related = ref.watch(relatedLessonsProvider(lesson.relatedIds));
+    final isCompleted = userState.completedLessonIds.contains(lesson.id);
+    final note = userState.lessonNotes[lesson.id] ?? '';
 
     return Scaffold(
       drawer: const AppDrawer(currentPath: '/lesson'),
@@ -105,7 +163,36 @@ class LessonDetailScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: <Widget>[
+                CheckboxListTile(
+                  value: isCompleted,
+                  onChanged: (_) => ref
+                      .read(userStateProvider.notifier)
+                      .toggleCompleted(lesson.id),
+                  title: const Text('Marquer comme notion maitrisee'),
+                  subtitle: const Text(
+                    'Progression libre, sans blocage de contenu.',
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.sticky_note_2_outlined),
+                  title: const Text('Note personnelle'),
+                  subtitle: Text(
+                    note.isEmpty ? 'Aucune note pour l instant.' : note,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: const Icon(Icons.edit_outlined),
+                  onTap: () => _editNote(context, lesson.id, note),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
           Reveal(
             delay: const Duration(milliseconds: 80),
             child: _SectionCard(

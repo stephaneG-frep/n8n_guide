@@ -20,6 +20,13 @@ class N8nGuideApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(),
       themeMode: userState.themeMode,
       routerConfig: router,
+      builder: (context, child) {
+        final mediaQuery = MediaQuery.of(context);
+        return MediaQuery(
+          data: mediaQuery.copyWith(disableAnimations: userState.reduceMotion),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     );
   }
 }

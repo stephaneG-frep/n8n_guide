@@ -23,45 +23,99 @@ class AppDrawer extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: <Widget>[
-            ListTile(
-              leading: const CircleAvatar(
-                child: Icon(Icons.auto_stories_outlined),
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: <Color>[
+                    Theme.of(context).colorScheme.primary,
+                    Theme.of(context).colorScheme.secondary,
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(18),
               ),
-              title: const Text('n8n Guide'),
-              subtitle: const Text('Bibliotheque pedagogique libre'),
-              onTap: () {
-                Navigator.of(context).pop();
-                context.go('/home');
-              },
-            ),
-            const Divider(),
-            Expanded(
-              child: ListView(
-                children: _items.map((item) {
-                  final selected = currentPath.startsWith(item.path);
-                  return ListTile(
-                    selected: selected,
-                    selectedTileColor: Theme.of(
-                      context,
-                    ).colorScheme.primary.withValues(alpha: 0.10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+              child: Row(
+                children: <Widget>[
+                  const CircleAvatar(
+                    radius: 20,
+                    child: Icon(Icons.auto_stories_outlined),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'n8n Guide',
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                        Text(
+                          'Apprendre librement, progresser a ton rythme',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.92),
+                              ),
+                        ),
+                      ],
                     ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: _items.length,
+                itemBuilder: (context, index) {
+                  final item = _items[index];
+                  final selected = currentPath.startsWith(item.path);
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
                       vertical: 2,
                     ),
-                    leading: Icon(item.icon),
-                    title: Text(item.label),
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      if (!selected) {
-                        context.go(item.path);
-                      }
-                    },
+                    child: ListTile(
+                      selected: selected,
+                      selectedTileColor: Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      leading: Icon(item.icon),
+                      title: Text(item.label),
+                      trailing: selected
+                          ? const Icon(Icons.check, size: 18)
+                          : null,
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        if (!selected) {
+                          context.go(item.path);
+                        }
+                      },
+                    ),
                   );
-                }).toList(),
+                },
               ),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.bolt_outlined),
+              title: const Text('Astuce rapide'),
+              subtitle: const Text(
+                'Ouvre "Mode d emploi" pour la prise en main.',
+              ),
+              onTap: () {
+                Navigator.of(context).pop();
+                context.go('/help');
+              },
             ),
           ],
         ),

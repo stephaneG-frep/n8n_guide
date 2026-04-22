@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,7 +15,25 @@ class GlossaryScreen extends ConsumerStatefulWidget {
 }
 
 class _GlossaryScreenState extends ConsumerState<GlossaryScreen> {
+  String _queryInput = '';
   String _query = '';
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _queryInput = value;
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 180), () {
+      if (mounted) {
+        setState(() => _query = _queryInput);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +50,7 @@ class _GlossaryScreenState extends ConsumerState<GlossaryScreen> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: TextField(
-              onChanged: (value) => setState(() => _query = value),
+              onChanged: _onSearchChanged,
               decoration: const InputDecoration(
                 hintText: 'Rechercher un terme technique...',
                 prefixIcon: Icon(Icons.search),

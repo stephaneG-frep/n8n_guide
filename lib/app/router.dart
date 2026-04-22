@@ -20,49 +20,74 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: <RouteBase>[
       GoRoute(
         path: '/onboarding',
-        pageBuilder: (context, state) =>
-            _buildTransitionPage(state: state, child: const OnboardingScreen()),
+        pageBuilder: (context, state) => _buildTransitionPage(
+          state: state,
+          child: const OnboardingScreen(),
+          reduceMotion: user.reduceMotion,
+        ),
       ),
       GoRoute(
         path: '/home',
-        pageBuilder: (context, state) =>
-            _buildTransitionPage(state: state, child: const HomeScreen()),
+        pageBuilder: (context, state) => _buildTransitionPage(
+          state: state,
+          child: const HomeScreen(),
+          reduceMotion: user.reduceMotion,
+        ),
       ),
       GoRoute(
         path: '/explore',
-        pageBuilder: (context, state) =>
-            _buildTransitionPage(state: state, child: const ExploreScreen()),
+        pageBuilder: (context, state) => _buildTransitionPage(
+          state: state,
+          child: const ExploreScreen(),
+          reduceMotion: user.reduceMotion,
+        ),
       ),
       GoRoute(
         path: '/quiz',
-        pageBuilder: (context, state) =>
-            _buildTransitionPage(state: state, child: const QuizScreen()),
+        pageBuilder: (context, state) => _buildTransitionPage(
+          state: state,
+          child: const QuizScreen(),
+          reduceMotion: user.reduceMotion,
+        ),
       ),
       GoRoute(
         path: '/glossary',
-        pageBuilder: (context, state) =>
-            _buildTransitionPage(state: state, child: const GlossaryScreen()),
+        pageBuilder: (context, state) => _buildTransitionPage(
+          state: state,
+          child: const GlossaryScreen(),
+          reduceMotion: user.reduceMotion,
+        ),
       ),
       GoRoute(
         path: '/favorites',
-        pageBuilder: (context, state) =>
-            _buildTransitionPage(state: state, child: const FavoritesScreen()),
+        pageBuilder: (context, state) => _buildTransitionPage(
+          state: state,
+          child: const FavoritesScreen(),
+          reduceMotion: user.reduceMotion,
+        ),
       ),
       GoRoute(
         path: '/help',
-        pageBuilder: (context, state) =>
-            _buildTransitionPage(state: state, child: const HelpScreen()),
+        pageBuilder: (context, state) => _buildTransitionPage(
+          state: state,
+          child: const HelpScreen(),
+          reduceMotion: user.reduceMotion,
+        ),
       ),
       GoRoute(
         path: '/settings',
-        pageBuilder: (context, state) =>
-            _buildTransitionPage(state: state, child: const SettingsScreen()),
+        pageBuilder: (context, state) => _buildTransitionPage(
+          state: state,
+          child: const SettingsScreen(),
+          reduceMotion: user.reduceMotion,
+        ),
       ),
       GoRoute(
         path: '/lesson/:id',
         pageBuilder: (context, state) => _buildTransitionPage(
           state: state,
           child: LessonDetailScreen(lessonId: state.pathParameters['id'] ?? ''),
+          reduceMotion: user.reduceMotion,
         ),
       ),
     ],
@@ -72,12 +97,17 @@ final routerProvider = Provider<GoRouter>((ref) {
 CustomTransitionPage<void> _buildTransitionPage({
   required GoRouterState state,
   required Widget child,
+  required bool reduceMotion,
 }) {
   return CustomTransitionPage<void>(
     key: state.pageKey,
     child: child,
-    transitionDuration: const Duration(milliseconds: 280),
-    reverseTransitionDuration: const Duration(milliseconds: 220),
+    transitionDuration: reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 280),
+    reverseTransitionDuration: reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 220),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       final offsetTween = Tween<Offset>(
         begin: const Offset(0.0, 0.04),

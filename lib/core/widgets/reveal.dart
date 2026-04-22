@@ -34,6 +34,12 @@ class _RevealState extends State<Reveal> {
 
   @override
   Widget build(BuildContext context) {
+    final disableAnimations =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (disableAnimations) {
+      return widget.child;
+    }
+
     return AnimatedSlide(
       duration: const Duration(milliseconds: 360),
       curve: Curves.easeOutCubic,

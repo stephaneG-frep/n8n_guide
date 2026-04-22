@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,10 +19,28 @@ class ExploreScreen extends ConsumerStatefulWidget {
 }
 
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
+  String _queryInput = '';
   String _query = '';
   DifficultyLevel? _selectedDifficulty;
   String? _selectedTheme;
   bool _initializedFromRoute = false;
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _queryInput = value;
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 220), () {
+      if (mounted) {
+        setState(() => _query = _queryInput);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +82,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                         hintText: 'Chercher une fiche...',
                         prefixIcon: Icon(Icons.search),
                       ),
-                      onChanged: (value) => setState(() => _query = value),
+                      onChanged: _onSearchChanged,
                     ),
                     const SizedBox(height: 10),
                     SizedBox(

@@ -1,4 +1,4 @@
-package com.example.n8n_guide
+package com.n8nguide.app
 
 import io.flutter.embedding.android.FlutterActivity
 
