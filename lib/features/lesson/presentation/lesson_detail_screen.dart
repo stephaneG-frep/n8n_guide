@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/models/difficulty.dart';
 import '../../../core/providers/content_provider.dart';
 import '../../../core/providers/user_state_provider.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/reveal.dart';
 
@@ -33,6 +34,7 @@ class LessonDetailScreen extends ConsumerWidget {
     final related = ref.watch(relatedLessonsProvider(lesson.relatedIds));
 
     return Scaffold(
+      drawer: const AppDrawer(currentPath: '/lesson'),
       appBar: AppBar(
         title: const Text('Fiche pedagogique'),
         actions: <Widget>[

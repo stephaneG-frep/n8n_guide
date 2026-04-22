@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/providers/content_provider.dart';
 import '../../../core/providers/user_state_provider.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/lesson_card.dart';
 
@@ -19,6 +20,7 @@ class FavoritesScreen extends ConsumerWidget {
         .toList();
 
     return Scaffold(
+      drawer: const AppDrawer(currentPath: '/favorites'),
       appBar: AppBar(title: const Text('Favoris')),
       body: lessons.isEmpty
           ? const EmptyState(

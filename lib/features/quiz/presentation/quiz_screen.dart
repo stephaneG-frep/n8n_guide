@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../../core/models/difficulty.dart';
 import '../../../core/models/quiz_question.dart';
 import '../../../core/providers/content_provider.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/empty_state.dart';
 
 class QuizScreen extends ConsumerStatefulWidget {
@@ -63,6 +64,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     final score = _scoreFor(filtered);
 
     return Scaffold(
+      drawer: const AppDrawer(currentPath: '/quiz'),
       appBar: AppBar(title: const Text('Quiz libre par theme')),
       body: Padding(
         padding: const EdgeInsets.all(16),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/models/difficulty.dart';
 import '../../../core/providers/content_provider.dart';
 import '../../../core/providers/user_state_provider.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/lesson_card.dart';
 
@@ -45,6 +46,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final favorites = ref.watch(userStateProvider).favoriteLessonIds;
 
     return Scaffold(
+      drawer: const AppDrawer(currentPath: '/explore'),
       appBar: AppBar(title: const Text('Explorer les notions')),
       body: Column(
         children: <Widget>[

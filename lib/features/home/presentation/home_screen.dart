@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/providers/content_provider.dart';
 import '../../../core/providers/user_state_provider.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/lesson_card.dart';
 import '../../../core/widgets/reveal.dart';
@@ -34,6 +35,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         .toList();
 
     return Scaffold(
+      drawer: const AppDrawer(currentPath: '/home'),
       appBar: AppBar(
         title: const Text('n8n Guide'),
         actions: <Widget>[

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/content_provider.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/empty_state.dart';
 
 class GlossaryScreen extends ConsumerStatefulWidget {
@@ -22,6 +23,7 @@ class _GlossaryScreenState extends ConsumerState<GlossaryScreen> {
         .toList();
 
     return Scaffold(
+      drawer: const AppDrawer(currentPath: '/glossary'),
       appBar: AppBar(title: const Text('Glossaire n8n')),
       body: Column(
         children: <Widget>[

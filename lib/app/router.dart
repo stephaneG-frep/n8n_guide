@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/providers/user_state_provider.dart';
-import '../core/widgets/main_shell_scaffold.dart';
 import '../features/explore/presentation/explore_screen.dart';
 import '../features/favorites/presentation/favorites_screen.dart';
 import '../features/glossary/presentation/glossary_screen.dart';
+import '../features/help/presentation/help_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/lesson/presentation/lesson_detail_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
@@ -23,48 +23,40 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) =>
             _buildTransitionPage(state: state, child: const OnboardingScreen()),
       ),
-      ShellRoute(
-        builder: (context, state, child) => MainShellScaffold(child: child),
-        routes: <RouteBase>[
-          GoRoute(
-            path: '/home',
-            pageBuilder: (context, state) =>
-                _buildTransitionPage(state: state, child: const HomeScreen()),
-          ),
-          GoRoute(
-            path: '/explore',
-            pageBuilder: (context, state) => _buildTransitionPage(
-              state: state,
-              child: const ExploreScreen(),
-            ),
-          ),
-          GoRoute(
-            path: '/quiz',
-            pageBuilder: (context, state) =>
-                _buildTransitionPage(state: state, child: const QuizScreen()),
-          ),
-          GoRoute(
-            path: '/glossary',
-            pageBuilder: (context, state) => _buildTransitionPage(
-              state: state,
-              child: const GlossaryScreen(),
-            ),
-          ),
-          GoRoute(
-            path: '/favorites',
-            pageBuilder: (context, state) => _buildTransitionPage(
-              state: state,
-              child: const FavoritesScreen(),
-            ),
-          ),
-          GoRoute(
-            path: '/settings',
-            pageBuilder: (context, state) => _buildTransitionPage(
-              state: state,
-              child: const SettingsScreen(),
-            ),
-          ),
-        ],
+      GoRoute(
+        path: '/home',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(state: state, child: const HomeScreen()),
+      ),
+      GoRoute(
+        path: '/explore',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(state: state, child: const ExploreScreen()),
+      ),
+      GoRoute(
+        path: '/quiz',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(state: state, child: const QuizScreen()),
+      ),
+      GoRoute(
+        path: '/glossary',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(state: state, child: const GlossaryScreen()),
+      ),
+      GoRoute(
+        path: '/favorites',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(state: state, child: const FavoritesScreen()),
+      ),
+      GoRoute(
+        path: '/help',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(state: state, child: const HelpScreen()),
+      ),
+      GoRoute(
+        path: '/settings',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(state: state, child: const SettingsScreen()),
       ),
       GoRoute(
         path: '/lesson/:id',

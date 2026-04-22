@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/user_state_provider.dart';
+import '../../../core/widgets/app_drawer.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -11,6 +12,7 @@ class SettingsScreen extends ConsumerWidget {
     final userState = ref.watch(userStateProvider);
 
     return Scaffold(
+      drawer: const AppDrawer(currentPath: '/settings'),
       appBar: AppBar(title: const Text('Parametres')),
       body: ListView(
         padding: const EdgeInsets.all(16),
