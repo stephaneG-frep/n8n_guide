@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,42 +20,86 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: <RouteBase>[
       GoRoute(
         path: '/onboarding',
-        builder: (context, state) => const OnboardingScreen(),
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(state: state, child: const OnboardingScreen()),
       ),
       ShellRoute(
         builder: (context, state, child) => MainShellScaffold(child: child),
         routes: <RouteBase>[
           GoRoute(
             path: '/home',
-            builder: (context, state) => const HomeScreen(),
+            pageBuilder: (context, state) =>
+                _buildTransitionPage(state: state, child: const HomeScreen()),
           ),
           GoRoute(
             path: '/explore',
-            builder: (context, state) => const ExploreScreen(),
+            pageBuilder: (context, state) => _buildTransitionPage(
+              state: state,
+              child: const ExploreScreen(),
+            ),
           ),
           GoRoute(
             path: '/quiz',
-            builder: (context, state) => const QuizScreen(),
+            pageBuilder: (context, state) =>
+                _buildTransitionPage(state: state, child: const QuizScreen()),
           ),
           GoRoute(
             path: '/glossary',
-            builder: (context, state) => const GlossaryScreen(),
+            pageBuilder: (context, state) => _buildTransitionPage(
+              state: state,
+              child: const GlossaryScreen(),
+            ),
           ),
           GoRoute(
             path: '/favorites',
-            builder: (context, state) => const FavoritesScreen(),
+            pageBuilder: (context, state) => _buildTransitionPage(
+              state: state,
+              child: const FavoritesScreen(),
+            ),
           ),
           GoRoute(
             path: '/settings',
-            builder: (context, state) => const SettingsScreen(),
+            pageBuilder: (context, state) => _buildTransitionPage(
+              state: state,
+              child: const SettingsScreen(),
+            ),
           ),
         ],
       ),
       GoRoute(
         path: '/lesson/:id',
-        builder: (context, state) =>
-            LessonDetailScreen(lessonId: state.pathParameters['id'] ?? ''),
+        pageBuilder: (context, state) => _buildTransitionPage(
+          state: state,
+          child: LessonDetailScreen(lessonId: state.pathParameters['id'] ?? ''),
+        ),
       ),
     ],
   );
 });
+
+CustomTransitionPage<void> _buildTransitionPage({
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 280),
+    reverseTransitionDuration: const Duration(milliseconds: 220),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final offsetTween = Tween<Offset>(
+        begin: const Offset(0.0, 0.04),
+        end: Offset.zero,
+      );
+      return FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: SlideTransition(
+          position: animation.drive(
+            offsetTween.chain(CurveTween(curve: Curves.easeOutCubic)),
+          ),
+          child: child,
+        ),
+      );
+    },
+  );
+}

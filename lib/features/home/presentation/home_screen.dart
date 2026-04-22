@@ -6,6 +6,7 @@ import '../../../core/providers/content_provider.dart';
 import '../../../core/providers/user_state_provider.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/lesson_card.dart';
+import '../../../core/widgets/reveal.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -22,8 +23,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final lessons = ref.watch(
       filteredLessonsProvider((query: _query, difficulty: null, theme: null)),
     );
+    final allLessons = ref.watch(lessonsProvider);
     final themes = ref.watch(themesProvider);
+    final questions = ref.watch(quizQuestionsProvider);
     final userState = ref.watch(userStateProvider);
+
     final historyLessons = userState.historyLessonIds
         .map((id) => ref.read(lessonByIdProvider(id)))
         .whereType()
@@ -34,46 +38,57 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         title: const Text('n8n Guide'),
         actions: <Widget>[
           IconButton(
-            icon: const Icon(Icons.dark_mode_outlined),
+            icon: const Icon(Icons.palette_outlined),
             onPressed: () => context.go('/settings'),
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: <Widget>[
-          TextField(
-            onChanged: (value) => setState(() => _query = value),
-            decoration: const InputDecoration(
-              hintText: 'Rechercher une notion, un node, un theme...',
-              prefixIcon: Icon(Icons.search),
+          Reveal(
+            child: _HeroBanner(
+              lessonCount: allLessons.length,
+              questionCount: questions.length,
+              themeCount: themes.length,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Reveal(
+            delay: const Duration(milliseconds: 80),
+            child: TextField(
+              onChanged: (value) => setState(() => _query = value),
+              decoration: const InputDecoration(
+                hintText: 'Rechercher une notion, un node, un theme...',
+                prefixIcon: Icon(Icons.search),
+              ),
             ),
           ),
           const SizedBox(height: 20),
           Text(
-            'Themes principaux',
+            'Acces rapide aux themes',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            height: 52,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: themes.length,
-              separatorBuilder: (_, index) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final theme = themes[index];
-                return ActionChip(
-                  avatar: const Icon(Icons.label_outline, size: 18),
-                  label: Text(theme),
-                  onPressed: () => context.go('/explore?theme=$theme'),
-                );
-              },
+          Reveal(
+            delay: const Duration(milliseconds: 120),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: themes
+                  .map(
+                    (theme) => ActionChip(
+                      avatar: const Icon(Icons.label_outline, size: 18),
+                      label: Text(theme),
+                      onPressed: () => context.go('/explore?theme=$theme'),
+                    ),
+                  )
+                  .toList(),
             ),
           ),
           const SizedBox(height: 20),
           Text(
-            'Fiches recommandees',
+            'Fiches pedagogiques recommandees',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
@@ -85,7 +100,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             )
           else
             ...lessons
-                .take(4)
+                .take(6)
                 .map(
                   (lesson) => LessonCard(
                     lesson: lesson,
@@ -107,7 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Text(
-                'Historique de lecture',
+                'Historique recent',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               TextButton(
@@ -137,6 +152,91 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
         ],
+      ),
+    );
+  }
+}
+
+class _HeroBanner extends StatelessWidget {
+  const _HeroBanner({
+    required this.lessonCount,
+    required this.questionCount,
+    required this.themeCount,
+  });
+
+  final int lessonCount;
+  final int questionCount;
+  final int themeCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final gradient = LinearGradient(
+      colors: <Color>[
+        Theme.of(context).colorScheme.primary,
+        Theme.of(context).colorScheme.tertiary,
+      ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'Apprendre n8n librement',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Toutes les notions sont accessibles immediatement: fiches, quiz et glossaire.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Colors.white.withValues(alpha: 0.95),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              _MetricPill(label: '$lessonCount fiches'),
+              _MetricPill(label: '$questionCount questions'),
+              _MetricPill(label: '$themeCount themes'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MetricPill extends StatelessWidget {
+  const _MetricPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          color: Colors.white,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

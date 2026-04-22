@@ -18,20 +18,38 @@ class LessonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
+        contentPadding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
         title: Text(
           lesson.title,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Chip(label: Text(lesson.theme)),
-              Chip(label: Text(lesson.difficulty.label)),
+              Text(
+                lesson.simpleExplanation,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  Chip(
+                    avatar: const Icon(Icons.folder_open_outlined, size: 16),
+                    label: Text(lesson.theme),
+                  ),
+                  Chip(
+                    avatar: const Icon(Icons.bar_chart_outlined, size: 16),
+                    label: Text(lesson.difficulty.label),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

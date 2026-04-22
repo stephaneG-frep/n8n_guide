@@ -6,6 +6,7 @@ import '../../../core/models/difficulty.dart';
 import '../../../core/providers/content_provider.dart';
 import '../../../core/providers/user_state_provider.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/reveal.dart';
 
 class LessonDetailScreen extends ConsumerWidget {
   const LessonDetailScreen({required this.lessonId, super.key});
@@ -33,7 +34,7 @@ class LessonDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(lesson.title),
+        title: const Text('Fiche pedagogique'),
         actions: <Widget>[
           IconButton(
             onPressed: () =>
@@ -47,36 +48,89 @@ class LessonDetailScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: <Widget>[
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: <Widget>[
-              Chip(label: Text(lesson.theme)),
-              Chip(label: Text(lesson.difficulty.label)),
-            ],
+          Reveal(
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: <Color>[
+                    Theme.of(context).colorScheme.primary,
+                    Theme.of(context).colorScheme.secondary,
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    lesson.title,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    lesson.simpleExplanation,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.95),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      Chip(
+                        avatar: const Icon(
+                          Icons.folder_open_outlined,
+                          size: 16,
+                        ),
+                        label: Text(lesson.theme),
+                      ),
+                      Chip(
+                        avatar: const Icon(Icons.bar_chart_outlined, size: 16),
+                        label: Text(lesson.difficulty.label),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 16),
-          _SectionCard(
-            title: 'Explication simple',
-            content: lesson.simpleExplanation,
+          Reveal(
+            delay: const Duration(milliseconds: 80),
+            child: _SectionCard(
+              title: 'Explication detaillee',
+              content: lesson.detailedExplanation,
+            ),
           ),
-          _SectionCard(
-            title: 'Explication detaillee',
-            content: lesson.detailedExplanation,
+          Reveal(
+            delay: const Duration(milliseconds: 120),
+            child: _SectionCard(
+              title: 'Exemple concret',
+              content: lesson.concreteExample,
+            ),
           ),
-          _SectionCard(
-            title: 'Exemple concret',
-            content: lesson.concreteExample,
+          Reveal(
+            delay: const Duration(milliseconds: 160),
+            child: _SectionCard(
+              title: 'Erreurs frequentes',
+              bulletItems: lesson.commonMistakes,
+            ),
           ),
-          _SectionCard(
-            title: 'Erreurs frequentes',
-            bulletItems: lesson.commonMistakes,
-          ),
-          _SectionCard(
-            title: 'Points a retenir',
-            bulletItems: lesson.keyPoints,
+          Reveal(
+            delay: const Duration(milliseconds: 200),
+            child: _SectionCard(
+              title: 'Points a retenir',
+              bulletItems: lesson.keyPoints,
+            ),
           ),
           const SizedBox(height: 8),
           Text('Notions liees', style: Theme.of(context).textTheme.titleLarge),
@@ -87,6 +141,7 @@ class LessonDetailScreen extends ConsumerWidget {
             children: related
                 .map(
                   (item) => ActionChip(
+                    avatar: const Icon(Icons.link_outlined, size: 16),
                     label: Text(item.title),
                     onPressed: () => context.go('/lesson/${item.id}'),
                   ),

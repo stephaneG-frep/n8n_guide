@@ -294,6 +294,167 @@ const List<Lesson> kLessons = <Lesson>[
     relatedIds: <String>['workflow-bases', 'error-handling'],
     tags: <String>['cas-pratique', 'metier', 'projet'],
   ),
+  Lesson(
+    id: 'credentials-basics',
+    title: 'Credentials et securite des acces',
+    theme: 'Interface et vocabulaire',
+    difficulty: DifficultyLevel.beginner,
+    simpleExplanation:
+        'Les credentials permettent a n8n de se connecter a des outils externes sans exposer les secrets.',
+    detailedExplanation:
+        'Dans n8n, un credential stocke des informations sensibles (token, client secret, api key). Il faut limiter les droits, reutiliser les credentials par equipe et eviter les copies manuelles dans les nodes.',
+    concreteExample:
+        'Tu crees un credential Google Sheets une fois, puis tu le reutilises dans plusieurs workflows sans recopier la cle API.',
+    commonMistakes: <String>[
+      'Mettre un token directement dans un champ texte du node.',
+      'Donner des droits admin au lieu de droits minimaux.',
+    ],
+    keyPoints: <String>[
+      'Toujours preferer les credentials centralises.',
+      'Appliquer le principe du moindre privilege.',
+      'Renouveler les tokens selon une politique claire.',
+    ],
+    relatedIds: <String>['action-nodes', 'api-http'],
+    tags: <String>['credentials', 'securite', 'auth'],
+  ),
+  Lesson(
+    id: 'webhook-prod',
+    title: 'Webhook en production: fiabilite et securite',
+    theme: 'Triggers',
+    difficulty: DifficultyLevel.intermediate,
+    simpleExplanation:
+        'Un webhook bien configure doit etre securise, observable et robuste face aux doublons.',
+    detailedExplanation:
+        'En production, un webhook doit verifier la signature, repondre rapidement et traiter en asynchrone si necessaire. Il faut aussi gerer les retries de la source et rendre le traitement idempotent.',
+    concreteExample:
+        'Stripe envoie un evenement paiement. Le workflow valide la signature, journalise l id evenement et ignore les doublons.',
+    commonMistakes: <String>[
+      'Ne pas verifier l origine de la requete webhook.',
+      'Faire un traitement trop long avant de repondre HTTP 200.',
+    ],
+    keyPoints: <String>[
+      'Valider la signature/HMAC quand possible.',
+      'Rendre le traitement idempotent.',
+      'Ajouter une journalisation claire des evenements recus.',
+    ],
+    relatedIds: <String>['trigger-bases', 'error-handling'],
+    tags: <String>['webhook', 'production', 'securite'],
+  ),
+  Lesson(
+    id: 'merge-node',
+    title: 'Node Merge: fusionner proprement deux flux',
+    theme: 'Workflows',
+    difficulty: DifficultyLevel.intermediate,
+    simpleExplanation:
+        'Le node Merge combine des donnees venant de branches differentes du workflow.',
+    detailedExplanation:
+        'Merge propose differents modes (append, merge by key, etc.). Le choix du mode depend de la structure des items et de la logique metier. Une fusion mal definie peut creer des donnees incoherentes.',
+    concreteExample:
+        'Flux A: commandes, Flux B: details clients. Merge by key sur customerId pour enrichir chaque commande.',
+    commonMistakes: <String>[
+      'Fusionner sans cle commune fiable.',
+      'Ne pas verifier la cardinalite des deux flux.',
+    ],
+    keyPoints: <String>[
+      'Choisir un mode Merge adapte au cas.',
+      'Verifier l alignement des cles de jointure.',
+      'Tester les cas manquants et doublons.',
+    ],
+    relatedIds: <String>['workflow-bases', 'json-basics'],
+    tags: <String>['merge', 'jointure', 'workflow'],
+  ),
+  Lesson(
+    id: 'code-node',
+    title: 'Quand utiliser le Code node',
+    theme: 'Nodes d action',
+    difficulty: DifficultyLevel.advanced,
+    simpleExplanation:
+        'Le Code node est utile quand la logique devient trop complexe pour des nodes visuels.',
+    detailedExplanation:
+        'Tu peux utiliser JavaScript pour transformer des structures complexes, dedoublonner des items ou appliquer des regles metier avancees. Il faut garder le code court, teste et commente pour rester maintenable.',
+    concreteExample:
+        'Dedoublonner une liste de leads par email avant envoi au CRM.',
+    commonMistakes: <String>[
+      'Remplacer tout le workflow par du code sans necessite.',
+      'Ecrire un script long sans tests sur les cas limites.',
+    ],
+    keyPoints: <String>[
+      'Utiliser le Code node seulement quand necessaire.',
+      'Ecrire une logique claire et testable.',
+      'Documenter les entrees/sorties attendues.',
+    ],
+    relatedIds: <String>['expressions', 'loops-data'],
+    tags: <String>['code-node', 'javascript', 'transformation'],
+  ),
+  Lesson(
+    id: 'pagination-http',
+    title: 'Pagination API sans perte de donnees',
+    theme: 'API et HTTP Request',
+    difficulty: DifficultyLevel.advanced,
+    simpleExplanation:
+        'Beaucoup d APIs renvoient les donnees page par page: il faut boucler proprement pour tout recuperer.',
+    detailedExplanation:
+        'Selon l API, la pagination peut etre par page, cursor ou offset. Le workflow doit conserver le curseur, detecter la fin de flux et limiter la pression sur l API pour eviter les erreurs de quota.',
+    concreteExample:
+        'Recuperer tous les tickets Zendesk via cursor pagination puis les stocker dans BigQuery.',
+    commonMistakes: <String>[
+      'Oublier d avancer le curseur entre deux appels.',
+      'Ne pas mettre de pause entre les requetes en cas de rate limit.',
+    ],
+    keyPoints: <String>[
+      'Identifier le type de pagination de l API.',
+      'Tracer le dernier curseur traite.',
+      'Prevoir reprise sur erreur a la derniere page validee.',
+    ],
+    relatedIds: <String>['api-http', 'loops-data'],
+    tags: <String>['pagination', 'http-request', 'api'],
+  ),
+  Lesson(
+    id: 'observability',
+    title: 'Observabilite et monitoring des workflows',
+    theme: 'Gestion d erreurs',
+    difficulty: DifficultyLevel.intermediate,
+    simpleExplanation:
+        'Observer un workflow, c est savoir vite ce qui a casse et ou agir.',
+    detailedExplanation:
+        'Une bonne observabilite combine logs lisibles, metriques (taux d echec, duree), alertes et suivi des executions. Cela permet de detecter les regressions et d ameliorer en continu la fiabilite.',
+    concreteExample:
+        'Alerte Slack si taux d erreur > 5% sur les executions du workflow de facturation.',
+    commonMistakes: <String>[
+      'Avoir des logs sans contexte metier.',
+      'Configurer trop d alertes bruyantes.',
+    ],
+    keyPoints: <String>[
+      'Definir des indicateurs simples et actionnables.',
+      'Alerter uniquement sur les incidents utiles.',
+      'Conserver un historique pour l analyse de tendance.',
+    ],
+    relatedIds: <String>['error-handling', 'real-cases'],
+    tags: <String>['monitoring', 'observabilite', 'alerting'],
+  ),
+  Lesson(
+    id: 'ai-nodes',
+    title: 'Utiliser les AI nodes dans n8n',
+    theme: 'Cas pratiques reels',
+    difficulty: DifficultyLevel.intermediate,
+    simpleExplanation:
+        'Les AI nodes permettent de classer, resumer ou enrichir des donnees automatiquement.',
+    detailedExplanation:
+        'Tu peux integrer un modele pour analyser des emails, extraire des infos ou generer des reponses. Il faut cadrer les prompts, controler les couts, et ajouter des garde-fous avant d executer des actions critiques.',
+    concreteExample:
+        'Analyser les tickets entrants, detecter la priorite et proposer une reponse brouillonnee pour l equipe support.',
+    commonMistakes: <String>[
+      'Ne pas limiter le contexte envoye au modele.',
+      'Executer des actions sensibles sans validation humaine.',
+    ],
+    keyPoints: <String>[
+      'Definir des prompts precis et stables.',
+      'Mesurer cout, latence et qualite des reponses.',
+      'Ajouter une validation humaine sur les cas critiques.',
+    ],
+    relatedIds: <String>['real-cases', 'error-handling'],
+    tags: <String>['ai', 'llm', 'cas-pratique'],
+  ),
 ];
 
 const List<GlossaryTerm> kGlossaryTerms = <GlossaryTerm>[
@@ -344,6 +505,45 @@ const List<GlossaryTerm> kGlossaryTerms = <GlossaryTerm>[
     term: 'Rate limit',
     definition: 'Limite d appels API autorisee sur une periode.',
     example: '100 requetes par minute maximum.',
+  ),
+  GlossaryTerm(
+    id: 'webhook',
+    term: 'Webhook',
+    definition:
+        'URL appelee automatiquement par un service externe lors d un evenement.',
+    example: 'Paiement Stripe recu -> webhook vers n8n.',
+  ),
+  GlossaryTerm(
+    id: 'polling',
+    term: 'Polling',
+    definition: 'Verification reguliere d une source pour detecter du nouveau.',
+    example: 'Interroger une API toutes les 5 minutes.',
+  ),
+  GlossaryTerm(
+    id: 'idempotence',
+    term: 'Idempotence',
+    definition:
+        'Propriete qui garantit qu un meme evenement traite plusieurs fois produit un seul resultat final.',
+    example: 'Ignorer un evenement webhook deja enregistre.',
+  ),
+  GlossaryTerm(
+    id: 'merge',
+    term: 'Merge',
+    definition: 'Fusion de deux flux de donnees dans un workflow.',
+    example: 'Rapprocher commandes et profils clients.',
+  ),
+  GlossaryTerm(
+    id: 'retry',
+    term: 'Retry',
+    definition: 'Nouvelle tentative automatique apres une erreur temporaire.',
+    example: 'Retenter un appel API 3 fois avec delai progressif.',
+  ),
+  GlossaryTerm(
+    id: 'execution-log',
+    term: 'Execution log',
+    definition:
+        'Journal detaille d une execution avec etapes, donnees et erreurs.',
+    example: 'Identifier le node exact qui a echoue.',
   ),
 ];
 
@@ -427,5 +627,125 @@ const List<QuizQuestion> kQuizQuestions = <QuizQuestion>[
     correctIndex: 1,
     explanation: 'Un workflow segmente est plus clair et evolutif.',
     difficulty: DifficultyLevel.beginner,
+  ),
+  QuizQuestion(
+    id: 'q7',
+    theme: 'Interface et vocabulaire',
+    question: 'Quel est le role principal d un credential ?',
+    options: <String>[
+      'Stocker des secrets d authentification de facon securisee',
+      'Dessiner les connexions entre nodes',
+      'Executer du JavaScript',
+      'Creer des themes de couleur',
+    ],
+    correctIndex: 0,
+    explanation:
+        'Un credential centralise l authentification et evite d exposer les tokens.',
+    difficulty: DifficultyLevel.beginner,
+  ),
+  QuizQuestion(
+    id: 'q8',
+    theme: 'Triggers',
+    question: 'Quel risque est frequent sur un webhook de production ?',
+    options: <String>[
+      'Recevoir le meme evenement plusieurs fois',
+      'Avoir trop peu de donnees JSON',
+      'Ne pas avoir de titre de workflow',
+      'Impossible d utiliser des credentials',
+    ],
+    correctIndex: 0,
+    explanation:
+        'De nombreuses plateformes renvoient des evenements en retry, il faut gerer les doublons.',
+    difficulty: DifficultyLevel.intermediate,
+  ),
+  QuizQuestion(
+    id: 'q9',
+    theme: 'Workflows',
+    question: 'Dans quel cas utiliser Merge by key ?',
+    options: <String>[
+      'Pour joindre deux flux partageant un identifiant commun',
+      'Pour supprimer tous les items',
+      'Pour lancer un trigger cron',
+      'Pour changer le theme de l app',
+    ],
+    correctIndex: 0,
+    explanation:
+        'Merge by key sert a rapprocher des enregistrements relies par une meme cle.',
+    difficulty: DifficultyLevel.intermediate,
+  ),
+  QuizQuestion(
+    id: 'q10',
+    theme: 'Nodes d action',
+    question: 'Quand le Code node est-il le plus pertinent ?',
+    options: <String>[
+      'Quand la transformation est trop complexe pour les nodes standards',
+      'Toujours, meme pour des operations simples',
+      'Seulement pour les triggers',
+      'Jamais dans n8n',
+    ],
+    correctIndex: 0,
+    explanation:
+        'Le Code node complete les nodes visuels sur les cas avances, sans les remplacer systematiquement.',
+    difficulty: DifficultyLevel.advanced,
+  ),
+  QuizQuestion(
+    id: 'q11',
+    theme: 'API et HTTP Request',
+    question: 'Quel est un bon reflexe en pagination API ?',
+    options: <String>[
+      'Conserver le dernier curseur traite',
+      'Ignorer la presence d un curseur',
+      'Relancer depuis la page 1 a chaque erreur',
+      'Supprimer les logs d execution',
+    ],
+    correctIndex: 0,
+    explanation:
+        'Garder le curseur permet de reprendre proprement sans retraiter toutes les pages.',
+    difficulty: DifficultyLevel.advanced,
+  ),
+  QuizQuestion(
+    id: 'q12',
+    theme: 'Gestion d erreurs',
+    question: 'Que mesure principalement l observabilite ?',
+    options: <String>[
+      'La sante et la fiabilite d execution des workflows',
+      'La vitesse de connexion internet uniquement',
+      'Le nombre de couleurs dans l UI',
+      'Le nombre de nodes installes',
+    ],
+    correctIndex: 0,
+    explanation:
+        'Observabilite = logs, metriques et alertes pour piloter la fiabilite.',
+    difficulty: DifficultyLevel.intermediate,
+  ),
+  QuizQuestion(
+    id: 'q13',
+    theme: 'Expressions',
+    question: 'Pourquoi utiliser une valeur de secours dans une expression ?',
+    options: <String>[
+      'Pour eviter des champs vides ou des erreurs sur donnees manquantes',
+      'Pour accelerer le build Android',
+      'Pour supprimer les triggers',
+      'Pour contourner les credentials',
+    ],
+    correctIndex: 0,
+    explanation:
+        'Une valeur de secours renforce la robustesse quand un champ est absent.',
+    difficulty: DifficultyLevel.intermediate,
+  ),
+  QuizQuestion(
+    id: 'q14',
+    theme: 'Cas pratiques reels',
+    question: 'Avec des AI nodes, quelle precaution est recommandee ?',
+    options: <String>[
+      'Ajouter une validation humaine pour les actions critiques',
+      'Executer toutes les actions sans verification',
+      'Supprimer toutes les branches d erreur',
+      'Desactiver les logs',
+    ],
+    correctIndex: 0,
+    explanation:
+        'Pour les decisions sensibles, une validation humaine limite les risques metier.',
+    difficulty: DifficultyLevel.intermediate,
   ),
 ];

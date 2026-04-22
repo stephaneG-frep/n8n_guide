@@ -19,10 +19,22 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   String _query = '';
   DifficultyLevel? _selectedDifficulty;
   String? _selectedTheme;
+  bool _initializedFromRoute = false;
 
   @override
   Widget build(BuildContext context) {
     final themes = ref.watch(themesProvider);
+
+    if (!_initializedFromRoute) {
+      final themeFromQuery = GoRouterState.of(
+        context,
+      ).uri.queryParameters['theme'];
+      if (themeFromQuery != null && themes.contains(themeFromQuery)) {
+        _selectedTheme = themeFromQuery;
+      }
+      _initializedFromRoute = true;
+    }
+
     final lessons = ref.watch(
       filteredLessonsProvider((
         query: _query,
@@ -37,71 +49,85 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       body: Column(
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: Column(
-              children: <Widget>[
-                TextField(
-                  decoration: const InputDecoration(
-                    hintText: 'Chercher une fiche...',
-                    prefixIcon: Icon(Icons.search),
-                  ),
-                  onChanged: (value) => setState(() => _query = value),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  height: 42,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: <Widget>[
-                      ChoiceChip(
-                        label: const Text('Tous'),
-                        selected: _selectedDifficulty == null,
-                        onSelected: (_) =>
-                            setState(() => _selectedDifficulty = null),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  children: <Widget>[
+                    TextField(
+                      decoration: const InputDecoration(
+                        hintText: 'Chercher une fiche...',
+                        prefixIcon: Icon(Icons.search),
                       ),
-                      const SizedBox(width: 8),
-                      ...DifficultyLevel.values.map(
-                        (difficulty) => Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(difficulty.label),
-                            selected: _selectedDifficulty == difficulty,
-                            onSelected: (_) => setState(
-                              () => _selectedDifficulty = difficulty,
+                      onChanged: (value) => setState(() => _query = value),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 42,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: <Widget>[
+                          ChoiceChip(
+                            label: const Text('Tous niveaux'),
+                            selected: _selectedDifficulty == null,
+                            onSelected: (_) =>
+                                setState(() => _selectedDifficulty = null),
+                          ),
+                          const SizedBox(width: 8),
+                          ...DifficultyLevel.values.map(
+                            (difficulty) => Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(difficulty.label),
+                                selected: _selectedDifficulty == difficulty,
+                                onSelected: (_) => setState(
+                                  () => _selectedDifficulty = difficulty,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 42,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: themes.length + 1,
+                        separatorBuilder: (_, index) =>
+                            const SizedBox(width: 8),
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            return FilterChip(
+                              label: const Text('Tous les themes'),
+                              selected: _selectedTheme == null,
+                              onSelected: (_) =>
+                                  setState(() => _selectedTheme = null),
+                            );
+                          }
+                          final theme = themes[index - 1];
+                          return FilterChip(
+                            label: Text(theme),
+                            selected: _selectedTheme == theme,
+                            onSelected: (_) =>
+                                setState(() => _selectedTheme = theme),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '${lessons.length} fiche(s) trouvee(s)',
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  height: 42,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: themes.length + 1,
-                    separatorBuilder: (_, index) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return FilterChip(
-                          label: const Text('Tous les themes'),
-                          selected: _selectedTheme == null,
-                          onSelected: (_) =>
-                              setState(() => _selectedTheme = null),
-                        );
-                      }
-                      final theme = themes[index - 1];
-                      return FilterChip(
-                        label: Text(theme),
-                        selected: _selectedTheme == theme,
-                        onSelected: (_) =>
-                            setState(() => _selectedTheme = theme),
-                      );
-                    },
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
           Expanded(
